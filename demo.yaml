@@ -1,0 +1,52 @@
+# A Demo Day forgatókönyve (30. blokk) – PÉLDA: a Házirend-kalauz bemutatója.
+# Írd át a saját projektedre, és töröld a pelda: sort. A lépések formája ugyanaz, mint az integracio.yaml-ban,
+# plusz: ki (ki mutatja be), mondjuk (mit mondasz közben), mp (mennyi időt szánsz rá), hatareset (elhagyható).
+# Próba: python foproba_futtat.py      (élőben: python foproba_futtat.py --url http://127.0.0.1:8000)
+pelda: true
+
+projekt: Házirend-kalauz
+szerepek: [Anna, Bence]
+idokeret_perc: 7
+nyitas_mp: 45          # a probléma és a felhasználó – még kód nélkül
+zaras_mp: 30           # mit tanultunk, mi a következő lépés
+
+lepesek:
+  - nev: Egy diák kérdez
+    ki: Anna
+    mondjuk: "Egy kilencedikes nem tudja, mi a teendő késéskor. Megkérdezi – és a válasz mellett ott a forrás is."
+    mp: 75
+    keres: POST /kerdesek
+    torzs: {szoveg: "Mi a teendő, ha elkések az első óráról?"}
+    statusz: 201
+    tartalmaz: "hazirend.md#"
+    ment: {kerdes: id}
+
+  - nev: Visszajelzés
+    ki: Anna
+    mondjuk: "A diák jelzi, hogy hasznos volt. Ebből tudjuk, melyik válasz működik."
+    mp: 30
+    keres: POST /kerdesek/{kerdes}/visszajelzes
+    torzs: {hasznos: true}
+    statusz: 201
+
+  - nev: Témán kívüli kérdés
+    ki: Bence
+    mondjuk: "Mi van, ha olyat kérdeznek, ami nincs a házirendben? Nem talál ki semmit: azt mondja, nem tudja."
+    mp: 60
+    hatareset: true
+    keres: POST /kerdesek
+    torzs: {szoveg: "Ki nyerte a tavalyi Forma–1-es világbajnokságot?"}
+    statusz: 201
+    tartalmaz: '"nem_tudom":true'
+
+  - nev: A tanár listája
+    ki: Bence
+    mondjuk: "A tanár látja, mire nem tudott válaszolni – ebből bővítjük a tudástárat."
+    mp: 45
+    keres: GET /kerdesek?nem_tudom=true
+    statusz: 200
+    tartalmaz: "Forma"
+
+b_terv:
+  - "PÉLDA: Ha a Gemini nem válaszol: a szervert LLM_AL=1-gyel indítjuk újra (kulcs nélküli demómodell), és ezt kimondjuk."
+  - "PÉLDA: Ha a projektor gépén nem indul: a saját laptopunkról, HDMI-vel; végső esetben a főpróba videóját mutatjuk."
